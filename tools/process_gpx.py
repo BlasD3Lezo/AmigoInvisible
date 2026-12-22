@@ -80,6 +80,30 @@ def stats(pts):
     return km, gain
 
 
+def simplify(pts, eps=60.0):
+    """Ramer-Douglas-Peucker (iterativo) sobre el track, eps en metros. Devuelve [[lat,lon],...]."""
+    lat0 = math.radians(pts[0][0])
+    xy = [(math.radians(p[1]) * math.cos(lat0) * 6371008.8, math.radians(p[0]) * 6371008.8) for p in pts]
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
+        ax, ay = xy[a]; bx, by = xy[b]
+        dx, dy = bx - ax, by - ay
+        L = math.hypot(dx, dy)
+        dmax, idx = 0.0, -1
+        for i in range(a + 1, b):
+            px, py = xy[i]
+            d = math.hypot(px - ax, py - ay) if L == 0 else abs(dx * (ay - py) - (ax - px) * dy) / L
+            if d > dmax:
+                dmax, idx = d, i
+        if dmax > eps and idx > 0:
+            keep[idx] = True
+            stack.append((a, idx)); stack.append((idx, b))
+    return [[round(pts[i][0], 5), round(pts[i][1], 5)] for i in range(len(pts)) if keep[i]]
+
+
 def stars(km, gain, tech):
     eff = km + (gain or 0) / 100 + tech
     return 1 + sum(eff >= c for c in CUTS)
@@ -92,7 +116,7 @@ def main():
         nn = '%02d' % r['n']
         rel = 'gpx/ruta-%s.gpx' % nn
         path = os.path.join(ROOT, rel)
-        item = dict(n=r['n'], name=r['name'], wikiloc=r['wikiloc'], gpx=None, km=None, gain=None, stars=0)
+        item = dict(n=r['n'], name=r['name'], wikiloc=r['wikiloc'], gpx=None, km=None, gain=None, stars=0, start=None, track=None)
         if os.path.exists(path):
             pts = read_points(path)
             if len(pts) >= 2:
@@ -100,14 +124,15 @@ def main():
                 if r.get('gain') is not None:   # desnivel fijado a mano (p. ej. el que muestra Wikiloc)
                     gain = r['gain']
                 item.update(gpx=rel, km=round(km, 1), gain=None if gain is None else round(gain),
-                            stars=stars(km, gain, r.get('tech', 0)))
+                            stars=stars(km, gain, r.get('tech', 0)),
+                            start=[round(pts[0][0], 5), round(pts[0][1], 5)], track=simplify(pts))
             else:
                 print('! %s: el GPX no tiene puntos de track' % rel)
         out.append(item)
         print('%s  %-42s %s' % (nn, r['name'][:42],
               'km=%s  desnivel+=%s  ★=%s' % (item['km'], item['gain'], item['stars']) if item['km'] is not None else '[Pendiente] (falta %s)' % rel))
     with open(os.path.join(ROOT, 'routes.js'), 'w', encoding='utf-8') as f:
-        f.write('window.ROUTES = ' + json.dumps(out, ensure_ascii=False, indent=1) + ';\n')
+        f.write('window.ROUTES = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')).replace('},{', '},\n{') + ';\n')
     print('routes.js escrito.')
 
 

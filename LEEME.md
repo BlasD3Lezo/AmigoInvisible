@@ -1,7 +1,7 @@
 # Amigo Invisible · 10 rutas facilitas fuera de Montorio (web para iPhone)
 
 Una sola pantalla con las 10 rutas: casilla para marcar, distancia, desnivel, dificultad (1–5 ★),
-botón **Ruta** (enlace a Wikiloc), botón **GPX** (descarga) y, al completar, petición de foto + envío por correo.
+botón **Ruta Wikiloc**, botón **GPX** (descarga) y, al completar, foto compartida con el amig@ invisible. Pestaña **Mapa** con cada ruta en su punto de salida.
 
 ## 1. Datos reales de las rutas
 1. Los 10 GPX ya están en `gpx/` como `ruta-01.gpx` … `ruta-10.gpx` (mismo orden que la lista).
@@ -20,7 +20,10 @@ botón **Ruta** (enlace a Wikiloc), botón **GPX** (descarga) y, al completar, p
 ## 3. Instalar en el iPhone (con Safari)
 Abre la URL → botón Compartir → **Añadir a pantalla de inicio**. Se abre a pantalla completa, con icono, y funciona sin conexión.
 
-## 4. Foto por correo
-Al marcar una ruta se pide una foto (se reduce a ~1600 px). «Enviar por correo» abre la hoja de compartir de iOS: elige **Mail**.
-Importante: iOS no deja rellenar el destinatario desde una web, así que hay que escribir `victorgil8301@gmail.com` (la pantalla tiene el botón «copiar»).
-El progreso se guarda en cada teléfono (no se sincroniza entre dispositivos).
+## 4. Foto para el amig@ invisible
+Al marcar una ruta se pide una foto (se reduce a ~1600 px) y se abre la hoja de compartir del iPhone para enviarla
+al amig@ invisible (WhatsApp, Mensajes…). Al compartirla, la ruta queda marcada. Ya no se envía nada por correo.
+
+## 5. Mapa
+Usa Leaflet (incluido en `lib/`) con teselas de OpenStreetMap / OpenTopoMap: necesita internet para ver el fondo del mapa.
+Los puntos de salida y los tracks salen de los GPX (`tools/process_gpx.py` los guarda en `routes.js`).

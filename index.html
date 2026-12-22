@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
 <style>
 :root{--g:#0f3d2e;--g2:#1c5a43;--o:#ff6b1a;--ink:#14201b;--mut:#5d6b64;--line:#d9e2dd;--soft:#f1f5f3;--pend:#b45309}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -23,7 +24,7 @@ header{color:#fff;padding:6px 16px 10px}
 h1{margin:1px 0 0;font-size:28px;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
 h1 em{font-style:normal;color:var(--o)}
 .sub{margin-top:3px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#cfe0d8}
-.prog{display:flex;align-items:center;gap:10px;margin-top:8px}
+.prog{display:flex;align-items:center;gap:10px;margin-top:6px}
 .bar{flex:1;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--o);transition:width .35s}
 .cnt{font-weight:900;font-size:18px;min-width:44px;text-align:right}
@@ -49,7 +50,27 @@ footer details{flex:1}
 footer summary{cursor:pointer;font-weight:700;padding:4px 0}
 footer p{margin:2px 0 6px;text-align:left}
 footer button{all:unset;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12px;padding:4px 2px}
-#cp{color:var(--g2);font-weight:700}
+.tabs{display:flex;gap:4px;margin-top:6px;background:rgba(255,255,255,.14);border-radius:11px;padding:3px}
+.tabs button{all:unset;flex:1;text-align:center;font-weight:800;font-size:13px;padding:4px 0;border-radius:8px;color:#dfece5;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--g)}
+#listView{display:flex;flex-direction:column;flex:1}
+#mapView{display:none;flex:1;flex-direction:column;min-height:420px}
+#map{flex:1;min-height:420px;border-radius:12px;border:1px solid var(--line);position:relative;z-index:0;isolation:isolate;background:#dfe8e3}
+.mk{width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);display:grid;place-items:center;font:900 13px/1 -apple-system,Helvetica,Arial,sans-serif}
+.mk.done{background:var(--o)}
+.mk.sel{transform:scale(1.25)}
+.pop{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-width:190px}
+.pop b{display:block;font-size:14px;line-height:1.15;margin-bottom:3px}
+.pop .m{white-space:normal;margin:0 0 7px}
+.pop .act{flex-direction:row;flex-wrap:wrap;gap:5px}
+.pop .b{padding:5px 9px;font-size:12px;margin:0;color:#fff}
+.pop .b.o{color:var(--g)}
+.pop button.b{font-family:inherit;cursor:pointer}
+.mapnote{font-size:11.5px;color:var(--mut);margin:6px 2px 0}
+.note{background:#fff4e0;border:1.5px solid #ffd9a8;border-radius:12px;padding:10px 12px;margin:0 0 6px;font-size:14px;color:#5a3a00}
+.note b{color:#3d2700}
+.sheet .note p{margin:0;color:inherit}
+footer .help p{margin:2px 0 6px}
 /* hoja de foto */
 .ov{position:fixed;inset:0;background:rgba(10,25,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .ov.on{display:flex}
@@ -76,13 +97,16 @@ footer button{all:unset;color:var(--mut);text-decoration:underline;cursor:pointe
     <div class="sub">fuera de Montorio</div>
     <div class="prog"><div class="bar"><i id="bar"></i></div><div class="cnt" id="cnt">0/10</div></div>
     <div class="win" id="win">🏆 ¡Reto completado!</div>
+    <div class="tabs" role="tablist"><button id="tabL" class="on" type="button" role="tab">📋 Lista</button><button id="tabM" type="button" role="tab">🗺️ Mapa</button></div>
   </header>
   <main>
-    <ul id="list"></ul>
+    <div id="listView"><ul id="list"></ul></div>
+    <div id="mapView"><div id="map"></div><div class="mapnote">Cada número está en el punto de salida de la ruta. Toca uno para ver la ruta y marcarla.</div></div>
     <footer>
-      <details>
-        <summary>Cómo se calcula la dificultad</summary>
-        <p>Distancia y desnivel positivo se calculan del track GPX de cada ruta (pueden diferir algo de Wikiloc). Esfuerzo = km + desnivel/100 (+ ajuste técnico si procede). Menos de 25 → ★ · 25–40 → ★★ · 40–58 → ★★★ · 58–80 → ★★★★ · más de 80 → ★★★★★.</p>
+      <details class="help">
+        <summary>Ayuda</summary>
+        <p><b>¿Cómo marco una ruta?</b> Toca el círculo con el número. Para darla por hecha tienes que <b>compartir una foto de la ruta con tu amig@ invisible</b>. ¿Quién será? 🤫</p>
+        <p><b>Dificultad:</b> distancia y desnivel salen del track GPX de cada ruta (pueden diferir algo de Wikiloc). Esfuerzo = km + desnivel/100. Menos de 25 → ★ · 25–40 → ★★ · 40–58 → ★★★ · 58–80 → ★★★★ · más de 80 → ★★★★★.</p>
       </details>
       <button id="reset" type="button">Reiniciar</button>
     </footer>
@@ -92,30 +116,29 @@ footer button{all:unset;color:var(--mut);text-decoration:underline;cursor:pointe
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
   <div class="sheet">
     <h2 id="dt">Ruta completada</h2>
-    <p id="dp">Adjunta una foto de la ruta y envíala por correo.</p>
-    <label for="nm">Tu nombre (opcional)</label>
-    <input type="text" id="nm" autocomplete="name" maxlength="60" placeholder="Para saber de quién es la foto">
+    <p id="dp"></p>
+    <div class="note"><p>🤫 Para marcar la ruta como hecha tienes que <b>compartir una foto de la ruta con tu amig@ invisible</b>. ¿Quién será?</p></div>
     <input type="file" id="file" accept="image/*" hidden>
     <button class="btn" id="pick" type="button">📷 Hacer o elegir foto</button>
     <img class="prev" id="prev" alt="Vista previa de la foto">
-    <button class="btn main" id="send" type="button" disabled>Enviar por correo</button>
-    <p class="hint">Se abrirá la hoja de compartir del iPhone: elige <b>Mail</b> y pon como destinatario <b id="em"></b> <a href="#" id="cp">(copiar)</a>.</p>
+    <button class="btn main" id="send" type="button" disabled>Compartir con mi amig@ invisible</button>
+    <p class="hint">Se abrirá la hoja de compartir del iPhone: elige a tu amig@ invisible (WhatsApp, Mensajes…).</p>
     <div class="fb" id="fb">
-      Tu navegador no permite adjuntar directamente. Guarda la foto, envíala por correo y pulsa «Ya enviada».
+      Tu navegador no permite compartir directamente. Guarda la foto, envíasela a tu amig@ invisible y pulsa «Ya la he compartido».
       <a class="btn" id="dl" href="#">Guardar foto</a>
-      <a class="btn" id="ml" href="#">Abrir correo</a>
-      <button class="btn main" id="ok" type="button">Ya enviada</button>
+      <button class="btn main" id="ok" type="button">Ya la he compartido</button>
     </div>
     <button class="btn link" id="cancel" type="button">Ahora no</button>
   </div>
 </div>
 
+<script src="lib/leaflet/leaflet.js"></script>
 <script src="routes.js"></script>
 <script>
 (function () {
   'use strict';
-  var R = window.ROUTES || [], EMAIL = 'victorgil8301@gmail.com', KEY = 'reto10:v1';
-  var S = { name: '', done: {} }, cur = null;
+  var R = window.ROUTES || [], KEY = 'reto10:v1';
+  var S = { done: {} }, cur = null, map = null, mk = {}, trk = {}, selN = null;
   function load() { try { var j = localStorage.getItem(KEY); if (j) { var o = JSON.parse(j); if (o && o.done) S = o; } } catch (e) {} }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
@@ -139,17 +162,20 @@ footer button{all:unset;color:var(--mut);text-decoration:underline;cursor:pointe
         '<button class="chk" type="button" aria-pressed="' + on + '" aria-label="Ruta ' + r.n + (on ? ' completada' : ' sin completar') + '">' + (on ? '✓' : pad(r.n)) + '</button>' +
         '<div class="info"><div class="t">' + esc(r.name) + '</div>' +
         '<div class="m">' + ((r.km == null && r.gain == null) ? pend() : km(r.km) + ' · ' + gain(r.gain) + ' · ' + stars(r.stars)) +
-        (on ? '<button class="retry' + (d.sent ? '' : ' late') + '" type="button" data-n="' + r.n + '" aria-label="' + (d.sent ? 'Reenviar foto' : 'Enviar foto pendiente') + '">📷' + (d.sent ? '' : ' enviar') + '</button>' : '') +
-        '</div></div>' + '<div class="act"><a class="b" href="' + esc(r.wikiloc) + '" target="_blank" rel="noopener">Ruta</a>' +
+        (on ? '<button class="retry' + '' + '" type="button" data-n="' + r.n + '" aria-label="Volver a compartir la foto">📷 compartir</button>' : '') +
+        '</div></div>' + '<div class="act"><a class="b" href="' + esc(r.wikiloc) + '" target="_blank" rel="noopener">Ruta Wikiloc</a>' +
         (r.gpx ? '<a class="b o" href="' + esc(r.gpx) + '" download>GPX</a>' : '') + '</div></li>';
     });
     $('list').innerHTML = h;
     $('cnt').textContent = c + '/' + R.length;
     $('bar').style.width = (R.length ? 100 * c / R.length : 0) + '%';
     $('win').style.display = (R.length && c === R.length) ? 'block' : 'none';
+    refreshMap();
   }
 
   $('list').addEventListener('click', function (e) {
+    var inf = e.target.closest('.info');
+    if (inf && !e.target.closest('button')) { var n0 = +inf.closest('.row').getAttribute('data-n'); return showTab('map', n0); }
     var b = e.target.closest('button'); if (!b) return;
     var li = b.closest('.row'), n = +li.getAttribute('data-n');
     if (b.classList.contains('retry')) return openSheet(n);
@@ -162,7 +188,6 @@ footer button{all:unset;color:var(--mut);text-decoration:underline;cursor:pointe
     var r = byN(n); cur = { n: n, blob: null, url: null };
     $('dt').textContent = 'Ruta ' + pad(n) + ' completada';
     $('dp').textContent = r.name;
-    $('nm').value = S.name || ''; $('em').textContent = EMAIL;
     $('prev').style.display = 'none'; $('prev').removeAttribute('src');
     $('send').disabled = true; $('fb').style.display = 'none';
     $('pick').textContent = '📷 Hacer o elegir foto'; $('file').value = '';
@@ -172,11 +197,6 @@ footer button{all:unset;color:var(--mut);text-decoration:underline;cursor:pointe
   $('cancel').onclick = closeSheet;
   $('ov').addEventListener('click', function (e) { if (e.target === $('ov')) closeSheet(); });
   $('pick').onclick = function () { $('file').click(); };
-  $('cp').onclick = function (e) {
-    e.preventDefault();
-    try { navigator.clipboard.writeText(EMAIL).then(function () { $('cp').textContent = '(copiado)'; }); } catch (x) {}
-  };
-
   function compress(file) {
     return new Promise(function (res) {
       var u = URL.createObjectURL(file), img = new Image();
@@ -209,23 +229,86 @@ footer button{all:unset;color:var(--mut);text-decoration:underline;cursor:pointe
   }
   $('send').onclick = function () {
     if (!cur || !cur.blob) return;
-    var n = cur.n, r = byN(n), name = $('nm').value.trim();
-    S.name = name; save();
-    var subj = 'Amigo Invisible · Ruta ' + pad(n) + (name ? ' · ' + name : '');
-    var body = 'Ruta ' + pad(n) + ': ' + r.name + (name ? '\nParticipante: ' + name : '') + '\nPara: ' + EMAIL;
+    var n = cur.n, r = byN(n);
     var f = new File([cur.blob], 'ruta-' + pad(n) + '.jpg', { type: 'image/jpeg' });
+    var txt = '🚵 Ruta ' + pad(n) + ': ' + r.name + ' · Amigo Invisible, 10 rutas facilitas fuera de Montorio';
     if (navigator.canShare && navigator.canShare({ files: [f] })) {
-      navigator.share({ files: [f], title: subj, text: body })
+      navigator.share({ files: [f], text: txt })
         .then(function () { finish(n, true); })
-        .catch(function (err) { if (!(err && err.name === 'AbortError')) fallback(f, subj, body, n); });
-    } else fallback(f, subj, body, n);
+        .catch(function (err) { if (!(err && err.name === 'AbortError')) fallback(f, n); });
+    } else fallback(f, n);
   };
-  function fallback(f, subj, body, n) {
+  function fallback(f, n) {
     $('fb').style.display = 'block';
     $('dl').href = cur.url; $('dl').setAttribute('download', f.name);
-    $('ml').href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body + '\n\n(Adjunta la foto guardada)');
     $('ok').onclick = function () { finish(n, true); };
   }
+
+  /* ---------- pestañas y mapa ---------- */
+  function showTab(t, n) {
+    var m = t === 'map';
+    $('tabL').classList.toggle('on', !m); $('tabM').classList.toggle('on', m);
+    $('listView').style.display = m ? 'none' : 'flex';
+    $('mapView').style.display = m ? 'flex' : 'none';
+    if (m) { initMap(); setTimeout(function () { map.invalidateSize(); if (n) select(n); else fitAll(); }, 30); }
+  }
+  $('tabL').onclick = function () { showTab('list'); };
+  $('tabM').onclick = function () { showTab('map'); };
+
+  function icon(r) {
+    var on = !!S.done[r.n];
+    return L.divIcon({ className: '', iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -16],
+      html: '<div class="mk' + (on ? ' done' : '') + (selN === r.n ? ' sel' : '') + '">' + (on ? '✓' : r.n) + '</div>' });
+  }
+  function popup(r) {
+    var on = !!S.done[r.n];
+    var h = '<div class="pop"><b>' + pad(r.n) + ' · ' + esc(r.name) + '</b><div class="m">' +
+      ((r.km == null && r.gain == null) ? pend() : km(r.km) + ' · ' + gain(r.gain) + ' · ' + stars(r.stars)) + '</div><div class="act">' +
+      '<a class="b" href="' + esc(r.wikiloc) + '" target="_blank" rel="noopener">Ruta Wikiloc</a>' +
+      (r.gpx ? '<a class="b o" href="' + esc(r.gpx) + '" download>GPX</a>' : '') +
+      '<button class="b o" type="button" data-mark="' + r.n + '">' + (on ? '✓ Hecha' : 'Marcar hecha') + '</button></div></div>';
+    return h;
+  }
+  function fitAll() {
+    var pts = R.filter(function (r) { return r.start; }).map(function (r) { return r.start; });
+    if (pts.length) map.fitBounds(pts, { padding: [50, 50] });
+  }
+  function initMap() {
+    if (map) return;
+    map = L.map('map', { zoomControl: true, attributionControl: true }).setView([42.35, -3.7], 8);
+    var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' });
+    var topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, subdomains: 'abc', attribution: '© OpenTopoMap, © OpenStreetMap' });
+    osm.addTo(map);
+    L.control.layers({ 'Mapa': osm, 'Relieve': topo }, null, { position: 'topright' }).addTo(map);
+    R.forEach(function (r) {
+      if (!r.start) return;
+      if (r.track) trk[r.n] = L.polyline(r.track, { color: '#1c5a43', weight: 3, opacity: 0.55 }).addTo(map);
+      mk[r.n] = L.marker(r.start, { icon: icon(r), keyboard: true, title: 'Ruta ' + r.n }).addTo(map)
+        .bindPopup(function () { return popup(r); }, { closeButton: true, autoPanPadding: [20, 20] });
+      mk[r.n].on('click', function () { select(r.n, true); });
+    });
+    map.on('popupclose', function () { selN = null; styleAll(); });
+    map.getContainer().addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-mark]'); if (!b) return;
+      var n = +b.getAttribute('data-mark'); map.closePopup();
+      if (S.done[n]) { if (confirm('¿Desmarcar la ruta ' + pad(n) + '?')) { delete S.done[n]; save(); render(); } }
+      else openSheet(n);
+    });
+    fitAll();
+  }
+  function styleAll() {
+    R.forEach(function (r) {
+      if (mk[r.n]) mk[r.n].setIcon(icon(r));
+      if (trk[r.n]) trk[r.n].setStyle(selN === r.n ? { color: '#ff6b1a', weight: 5, opacity: 0.95 } : { color: '#1c5a43', weight: 3, opacity: 0.55 });
+    });
+    if (selN && trk[selN]) trk[selN].bringToFront();
+  }
+  function select(n, fromClick) {
+    selN = n; styleAll();
+    if (!mk[n]) return;
+    if (!fromClick) { if (trk[n]) map.fitBounds(trk[n].getBounds(), { padding: [30, 30] }); mk[n].openPopup(); }
+  }
+  function refreshMap() { if (map) styleAll(); }
 
   load(); render();
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
