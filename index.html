@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amigo Invisible · 10 rutas facilitas fuera de Montorio</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Amigo Invisible">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--g:#0f3d2e;--g2:#1c5a43;--o:#ff6b1a;--ink:#14201b;--mut:#5d6b64;--line:#d9e2dd;--soft:#f1f5f3;--pend:#b45309}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--g);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{color:#fff;padding:6px 16px 10px}
+.kick{font-weight:800;letter-spacing:.32em;font-size:10px;color:var(--o);text-transform:uppercase}
+h1{margin:1px 0 0;font-size:28px;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--o)}
+.sub{margin-top:3px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#cfe0d8}
+.prog{display:flex;align-items:center;gap:10px;margin-top:8px}
+.bar{flex:1;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--o);transition:width .35s}
+.cnt{font-weight:900;font-size:18px;min-width:44px;text-align:right}
+.win{display:none;margin-top:8px;font-weight:800;color:var(--o);font-size:14px}
+main{flex:1;background:var(--soft);border-radius:18px 18px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:5px;flex:1;grid-auto-rows:minmax(52px,1fr)}
+.row{display:grid;grid-template-columns:40px 1fr auto;gap:9px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px 8px 3px 6px}
+.row.done{border-color:var(--g2);background:#eaf3ee}
+.chk{width:40px;height:40px;border-radius:50%;border:2.5px solid var(--g);background:#fff;color:var(--g);font:900 15px/1 inherit;font-family:inherit;display:grid;place-items:center;padding:0;cursor:pointer}
+.row.done .chk{background:var(--o);border-color:var(--o);color:#fff;font-size:22px}
+.info{min-width:0}
+.t{font-size:13.5px;font-weight:700;line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.m{font-size:11.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{color:var(--o);letter-spacing:1px;font-size:12px}
+.pend{color:var(--pend);background:#fff4e0;border-radius:4px;padding:0 4px;font-size:11px}
+.retry{all:unset;display:inline-block;margin-left:2px;padding:2px 4px;font-size:12px;font-weight:700;color:var(--g2);cursor:pointer}
+.retry.late{color:var(--o)}
+.act{display:flex;flex-direction:column;gap:3px}
+.b{display:block;text-align:center;text-decoration:none;font-size:12px;font-weight:800;border-radius:8px;padding:4px 12px;background:var(--g);color:#fff;border:1.5px solid var(--g)}
+.b.o{background:#fff;color:var(--g)}
+footer{margin-top:8px;color:var(--mut);font-size:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+footer details{flex:1}
+footer summary{cursor:pointer;font-weight:700;padding:4px 0}
+footer p{margin:2px 0 6px;text-align:left}
+footer button{all:unset;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12px;padding:4px 2px}
+#cp{color:var(--g2);font-weight:700}
+/* hoja de foto */
+.ov{position:fixed;inset:0;background:rgba(10,25,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.ov.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
+.sheet h2{margin:0 0 4px;font-size:22px;text-transform:uppercase;font-weight:900;color:var(--g)}
+.sheet p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.sheet label{display:block;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 4px}
+.sheet input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px}
+.prev{display:none;width:100%;max-height:230px;object-fit:contain;background:var(--soft);border-radius:12px;margin-top:10px}
+.btn{display:block;width:100%;text-align:center;font:inherit;font-weight:800;font-size:17px;border-radius:14px;padding:15px;margin-top:10px;border:2px solid var(--g);background:#fff;color:var(--g);cursor:pointer;text-decoration:none}
+.btn.main{background:var(--o);border-color:var(--o);color:#fff}
+.btn[disabled]{opacity:.45}
+.btn.link{border:0;background:none;font-size:14px;color:var(--mut);padding:10px}
+.fb{display:none;margin-top:12px;padding:12px;background:var(--soft);border-radius:12px;font-size:14px}
+.fb .btn{font-size:15px;padding:11px;margin-top:8px}
+.hint{font-size:12px;color:var(--mut);margin:8px 2px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="kick">🎁 Amigo Invisible</div>
+    <h1>10 rutas <em>facilitas</em></h1>
+    <div class="sub">fuera de Montorio</div>
+    <div class="prog"><div class="bar"><i id="bar"></i></div><div class="cnt" id="cnt">0/10</div></div>
+    <div class="win" id="win">🏆 ¡Reto completado!</div>
+  </header>
+  <main>
+    <ul id="list"></ul>
+    <footer>
+      <details>
+        <summary>Cómo se calcula la dificultad</summary>
+        <p>Distancia y desnivel positivo se calculan del track GPX de cada ruta (pueden diferir algo de Wikiloc). Esfuerzo = km + desnivel/100 (+ ajuste técnico si procede). Menos de 25 → ★ · 25–40 → ★★ · 40–58 → ★★★ · 58–80 → ★★★★ · más de 80 → ★★★★★.</p>
+      </details>
+      <button id="reset" type="button">Reiniciar</button>
+    </footer>
+  </main>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="sheet">
+    <h2 id="dt">Ruta completada</h2>
+    <p id="dp">Adjunta una foto de la ruta y envíala por correo.</p>
+    <label for="nm">Tu nombre (opcional)</label>
+    <input type="text" id="nm" autocomplete="name" maxlength="60" placeholder="Para saber de quién es la foto">
+    <input type="file" id="file" accept="image/*" hidden>
+    <button class="btn" id="pick" type="button">📷 Hacer o elegir foto</button>
+    <img class="prev" id="prev" alt="Vista previa de la foto">
+    <button class="btn main" id="send" type="button" disabled>Enviar por correo</button>
+    <p class="hint">Se abrirá la hoja de compartir del iPhone: elige <b>Mail</b> y pon como destinatario <b id="em"></b> <a href="#" id="cp">(copiar)</a>.</p>
+    <div class="fb" id="fb">
+      Tu navegador no permite adjuntar directamente. Guarda la foto, envíala por correo y pulsa «Ya enviada».
+      <a class="btn" id="dl" href="#">Guardar foto</a>
+      <a class="btn" id="ml" href="#">Abrir correo</a>
+      <button class="btn main" id="ok" type="button">Ya enviada</button>
+    </div>
+    <button class="btn link" id="cancel" type="button">Ahora no</button>
+  </div>
+</div>
+
+<script src="routes.js"></script>
+<script>
+(function () {
+  'use strict';
+  var R = window.ROUTES || [], EMAIL = 'victorgil8301@gmail.com', KEY = 'reto10:v1';
+  var S = { name: '', done: {} }, cur = null;
+  function load() { try { var j = localStorage.getItem(KEY); if (j) { var o = JSON.parse(j); if (o && o.done) S = o; } } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pend() { return '<span class="pend">[Pendiente]</span>'; }
+  function km(v) { return v == null ? pend() : v.toFixed(1).replace('.', ',') + ' km'; }
+  function gain(v) { return v == null ? pend() : '+' + Math.round(v) + ' m'; }
+  function stars(n) {
+    if (!n) return pend();
+    var s = ''; for (var i = 1; i <= 5; i++) s += i <= n ? '★' : '☆';
+    return '<span class="st" aria-label="Dificultad ' + n + ' de 5">' + s + '</span>';
+  }
+  function byN(n) { for (var i = 0; i < R.length; i++) if (R[i].n === n) return R[i]; }
+
+  function render() {
+    var h = '', c = 0;
+    R.forEach(function (r) {
+      var d = S.done[r.n], on = !!d; if (on) c++;
+      h += '<li class="row' + (on ? ' done' : '') + '" data-n="' + r.n + '">' +
+        '<button class="chk" type="button" aria-pressed="' + on + '" aria-label="Ruta ' + r.n + (on ? ' completada' : ' sin completar') + '">' + (on ? '✓' : pad(r.n)) + '</button>' +
+        '<div class="info"><div class="t">' + esc(r.name) + '</div>' +
+        '<div class="m">' + ((r.km == null && r.gain == null) ? pend() : km(r.km) + ' · ' + gain(r.gain) + ' · ' + stars(r.stars)) +
+        (on ? '<button class="retry' + (d.sent ? '' : ' late') + '" type="button" data-n="' + r.n + '" aria-label="' + (d.sent ? 'Reenviar foto' : 'Enviar foto pendiente') + '">📷' + (d.sent ? '' : ' enviar') + '</button>' : '') +
+        '</div></div>' + '<div class="act"><a class="b" href="' + esc(r.wikiloc) + '" target="_blank" rel="noopener">Ruta</a>' +
+        (r.gpx ? '<a class="b o" href="' + esc(r.gpx) + '" download>GPX</a>' : '') + '</div></li>';
+    });
+    $('list').innerHTML = h;
+    $('cnt').textContent = c + '/' + R.length;
+    $('bar').style.width = (R.length ? 100 * c / R.length : 0) + '%';
+    $('win').style.display = (R.length && c === R.length) ? 'block' : 'none';
+  }
+
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var li = b.closest('.row'), n = +li.getAttribute('data-n');
+    if (b.classList.contains('retry')) return openSheet(n);
+    if (S.done[n]) { if (confirm('¿Desmarcar la ruta ' + pad(n) + '?')) { delete S.done[n]; save(); render(); } }
+    else openSheet(n);
+  });
+  $('reset').onclick = function () { if (confirm('¿Borrar todo el progreso?')) { S.done = {}; save(); render(); } };
+
+  function openSheet(n) {
+    var r = byN(n); cur = { n: n, blob: null, url: null };
+    $('dt').textContent = 'Ruta ' + pad(n) + ' completada';
+    $('dp').textContent = r.name;
+    $('nm').value = S.name || ''; $('em').textContent = EMAIL;
+    $('prev').style.display = 'none'; $('prev').removeAttribute('src');
+    $('send').disabled = true; $('fb').style.display = 'none';
+    $('pick').textContent = '📷 Hacer o elegir foto'; $('file').value = '';
+    $('ov').classList.add('on');
+  }
+  function closeSheet() { $('ov').classList.remove('on'); cur = null; }
+  $('cancel').onclick = closeSheet;
+  $('ov').addEventListener('click', function (e) { if (e.target === $('ov')) closeSheet(); });
+  $('pick').onclick = function () { $('file').click(); };
+  $('cp').onclick = function (e) {
+    e.preventDefault();
+    try { navigator.clipboard.writeText(EMAIL).then(function () { $('cp').textContent = '(copiado)'; }); } catch (x) {}
+  };
+
+  function compress(file) {
+    return new Promise(function (res) {
+      var u = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var M = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, M / Math.max(w, h));
+        var cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(u);
+        cv.toBlob(function (b) { res(b || file); }, 'image/jpeg', 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); res(file); };
+      img.src = u;
+    });
+  }
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f || !cur) return;
+    $('pick').textContent = 'Procesando…'; $('send').disabled = true;
+    compress(f).then(function (b) {
+      if (!cur) return;
+      cur.blob = b; if (cur.url) URL.revokeObjectURL(cur.url);
+      cur.url = URL.createObjectURL(b);
+      $('prev').src = cur.url; $('prev').style.display = 'block';
+      $('pick').textContent = '🔄 Cambiar foto'; $('send').disabled = false;
+    });
+  });
+
+  function finish(n, sent) {
+    S.done[n] = { date: new Date().toISOString().slice(0, 10), sent: !!sent };
+    save(); closeSheet(); render();
+  }
+  $('send').onclick = function () {
+    if (!cur || !cur.blob) return;
+    var n = cur.n, r = byN(n), name = $('nm').value.trim();
+    S.name = name; save();
+    var subj = 'Amigo Invisible · Ruta ' + pad(n) + (name ? ' · ' + name : '');
+    var body = 'Ruta ' + pad(n) + ': ' + r.name + (name ? '\nParticipante: ' + name : '') + '\nPara: ' + EMAIL;
+    var f = new File([cur.blob], 'ruta-' + pad(n) + '.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: subj, text: body })
+        .then(function () { finish(n, true); })
+        .catch(function (err) { if (!(err && err.name === 'AbortError')) fallback(f, subj, body, n); });
+    } else fallback(f, subj, body, n);
+  };
+  function fallback(f, subj, body, n) {
+    $('fb').style.display = 'block';
+    $('dl').href = cur.url; $('dl').setAttribute('download', f.name);
+    $('ml').href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body + '\n\n(Adjunta la foto guardada)');
+    $('ok').onclick = function () { finish(n, true); };
+  }
+
+  load(); render();
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
