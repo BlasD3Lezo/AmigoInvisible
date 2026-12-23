@@ -67,6 +67,16 @@ footer button{all:unset;color:var(--mut);text-decoration:underline;cursor:pointe
 .pop .b.o{color:var(--g)}
 .pop button.b{font-family:inherit;cursor:pointer}
 .mapnote{font-size:11.5px;color:var(--mut);margin:6px 2px 0}
+.inst{display:none;align-items:center;gap:8px;width:100%;margin:0 0 5px;padding:4px 8px 4px 10px;border-radius:10px;background:rgba(255,107,26,.18);border:1px solid rgba(255,107,26,.55);color:#fff;font:inherit;font-size:12.5px;font-weight:700;text-align:left;cursor:pointer}
+.inst.on{display:flex}
+.inst span{flex:1}
+.inst u{text-decoration:none;color:var(--o);white-space:nowrap}
+.inst i{font-style:normal;opacity:.7;padding:0 4px;font-size:15px}
+.steps{list-style:none;margin:6px 0 0;padding:0;display:block}
+.steps li{display:flex;gap:11px;align-items:flex-start;margin:0 0 11px;font-size:15px;line-height:1.3;color:var(--ink)}
+.steps .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--g);color:#fff;font-weight:900;font-size:14px;display:grid;place-items:center;margin-top:1px}
+.steps svg{vertical-align:-5px;margin:0 1px}
+.warn{background:#fff4e0;border:1.5px solid #ffd9a8;border-radius:10px;padding:8px 10px;font-size:13px;color:#5a3a00;margin:2px 0 12px}
 .note{background:#fff4e0;border:1.5px solid #ffd9a8;border-radius:12px;padding:10px 12px;margin:0 0 6px;font-size:14px;color:#5a3a00}
 .note b{color:#3d2700}
 .sheet .note p{margin:0;color:inherit}
@@ -92,6 +102,7 @@ footer .help p{margin:2px 0 6px}
 <body>
 <div class="app">
   <header>
+    <button class="inst" id="inst" type="button" aria-haspopup="dialog"><span>📲 Añádela a tu pantalla de inicio</span><u>Ver cómo</u><i id="instX" role="button" aria-label="Ocultar aviso">✕</i></button>
     <div class="kick">🎁 Amigo Invisible</div>
     <h1>10 rutas <em>facilitas</em></h1>
     <div class="sub">fuera de Montorio</div>
@@ -129,6 +140,26 @@ footer .help p{margin:2px 0 6px}
       <button class="btn main" id="ok" type="button">Ya la he compartido</button>
     </div>
     <button class="btn link" id="cancel" type="button">Ahora no</button>
+  </div>
+</div>
+
+<div class="ov" id="ovg" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="sheet">
+    <h2 id="gt">Ponla en tu pantalla de inicio</h2>
+    <p>Así la abres como una app, a pantalla completa y con su icono.</p>
+    <div class="warn">⚠️ Tiene que ser en <b>Safari</b>. Si abriste el enlace desde WhatsApp, Instagram u otra app, pulsa los tres puntos o el icono de la brújula y elige <b>«Abrir en Safari»</b>.</div>
+    <ol class="steps">
+      <li><span class="n">1</span><span>Pulsa el botón <b>Compartir</b>
+        <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="#0f3d2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14V2M6 6l4-4 4 4M5 9H3.5A1.5 1.5 0 0 0 2 10.5v8A1.5 1.5 0 0 0 3.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 16.5 9H15"/></svg>
+        (el cuadrado con una flecha hacia arriba, abajo en la barra de Safari. Si no lo ves, pulsa antes los tres puntos <b>···</b>).</span></li>
+      <li><span class="n">2</span><span>Desliza el menú hacia arriba y pulsa <b>«Añadir a pantalla de inicio»</b>
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#0f3d2e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="17" height="17" rx="4"/><path d="M11 7v8M7 11h8"/></svg>
+        Si no sale, entra primero en <b>«Más»</b>.</span></li>
+      <li><span class="n">3</span><span>Deja el nombre <b>Rutas Burgos</b> y pulsa <b>«Añadir»</b>, arriba a la derecha. Si te pregunta por «Abrir como app web», déjalo activado.</span></li>
+      <li><span class="n">4</span><span>¡Listo! Ya tienes el icono en tu pantalla de inicio. Ábrelo desde ahí.</span></li>
+    </ol>
+    <button class="btn main" id="gok" type="button">Entendido</button>
+    <button class="btn link" id="gno" type="button">No volver a mostrar el aviso</button>
   </div>
 </div>
 
@@ -309,6 +340,23 @@ footer .help p{margin:2px 0 6px}
     if (!fromClick) { if (trk[n]) map.fitBounds(trk[n].getBounds(), { padding: [30, 30] }); mk[n].openPopup(); }
   }
   function refreshMap() { if (map) styleAll(); }
+
+  /* ---------- guía: añadir a pantalla de inicio ---------- */
+  (function () {
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var standalone = (window.navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    var force = /[?&]guia\b/.test(location.search), hidden = false;
+    try { hidden = localStorage.getItem('reto10:guia') === '1'; } catch (e) {}
+    if (force || (ios && !standalone && !hidden)) $('inst').classList.add('on');
+    function open() { $('ovg').classList.add('on'); }
+    function close() { $('ovg').classList.remove('on'); }
+    function hide() { $('inst').classList.remove('on'); try { localStorage.setItem('reto10:guia', '1'); } catch (e) {} }
+    $('inst').addEventListener('click', function (e) { if (e.target.id === 'instX') { hide(); } else open(); });
+    $('gok').onclick = close;
+    $('gno').onclick = function () { hide(); close(); };
+    $('ovg').addEventListener('click', function (e) { if (e.target === $('ovg')) close(); });
+  })();
 
   load(); render();
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {

@@ -1,5 +1,5 @@
 // Caché sencilla: red primero (para recibir actualizaciones) y, sin red, lo último guardado.
-var CACHE = 'reto10-v5';
+var CACHE = 'reto10-v6';
 var CORE = ['./', 'index.html', 'routes.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
